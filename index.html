@@ -1,0 +1,101 @@
+<!doctype html>
+<html class="no-js" lang="">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <style>
+    html {
+      color: #222;
+      font-size: 1em;
+      line-height: 1.4;
+    }
+    div#container {
+      padding-top: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    div#container > button {
+      width: 200px;
+      height: 100px;
+      font-size: 3em;
+    }
+    p#counter {
+      font-size: 50px;
+    }
+  </style>
+  <meta name="description" content="">
+
+  <meta property="og:title" content="">
+  <meta property="og:type" content="">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="">
+  <meta property="og:image:alt" content="">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#fafafa">
+</head>
+
+<body>
+  <div id="container">
+    <button id="kick">&#x1F9B6;</button>
+    <p id="counterTime">Kicks:</p>
+    <p id="counter"></p>
+  </div>
+  <script>
+    const getKickTimes = () => {
+      const kickTimes = localStorage.getItem("kickTimes");
+      if (kickTimes === null) {
+        return [];
+      }
+      return JSON.parse(kickTimes);
+    }
+
+    const setKickTimes = (kickTimes) => {
+      localStorage.setItem("kickTimes", JSON.stringify(kickTimes));
+    }
+
+    const addKickTime = () => {
+      const kickTimes = getKickTimes();
+      kickTimes.push(new Date().getTime());
+      setKickTimes(kickTimes);
+    }
+
+    const getFirstKickTime = () => {
+      const kickTimes = getKickTimes();
+      let firstTime = kickTimes[0];
+      const lastTime = kickTimes[kickTimes.length - 1];
+      while (firstTime < lastTime - hour) {
+        kickTimes.shift()
+        firstTime = kickTimes[0];
+      }
+      setKickTimes(kickTimes);
+      return firstTime;
+    }
+
+    const getKickCount = () => getKickTimes().length;
+
+    const hour = 3600000;
+
+    const button = document.getElementById("kick");
+
+    const counterTime = document.getElementById("counterTime");
+    const counter = document.getElementById("counter");
+
+    button.addEventListener("click", () => {
+      addKickTime();
+      const firstTime = getFirstKickTime();
+      const firstTimeString = new Date(firstTime).toTimeString().substring(0,8);
+      counterTime.innerText = `Kicks since ${firstTimeString}:`;
+      counter.innerText = `${getKickCount()}`;
+    })
+  </script>
+</body>
+
+</html>
